@@ -11,7 +11,7 @@ Flutter client plus a small FastAPI prediction service. Organisations publish a 
 - **Join by QR** — the customer scans an organisation's code, gets a ticket, and never installs anything else.
 - **Live queue state** — Firebase Auth for identity, Firestore for the queue itself, FCM for "your turn is close" notifications.
 - **Staff dashboard** — call the next ticket, watch the queue drain, see a per-organisation summary.
-- **Wait-time prediction** — `POST /api/v1/predict-wait` returns an estimate plus a confidence value.
+- **Wait-time prediction** — `POST /api/v1/predict-wait` returns an estimate plus the model's in-sample R² fit score. This score is not a calibrated measure of prediction uncertainty.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ FastAPI service  (backend/)
 
 ## The honest part
 
-The regression model is trained on a **small synthetic dataset** that mimics a typical queue. It is a working baseline and a clean seam for real data, not a tuned predictor — swap `_train()` for historical tickets and the rest of the pipeline stays the same.
+The regression model is trained on a **small synthetic dataset** that mimics a typical queue. It is a working baseline and a clean seam for real data, not a tuned predictor — swap `_train()` for historical tickets and the rest of the pipeline stays the same. The API's `confidence` field is the in-sample R² fit score; it is not calibrated prediction uncertainty.
 
 ## Running it
 
