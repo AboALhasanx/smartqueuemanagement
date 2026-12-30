@@ -25,7 +25,7 @@ class QueuePredictionModel:
     def _train(self):
         """Train on synthetic data representative of a typical queue."""
         # Feature matrix: [waiting_count, avg_service_time]
-        X = np.array([
+        self._training_features = np.array([
             [1, 5],
             [2, 5],
             [3, 5],
@@ -39,11 +39,11 @@ class QueuePredictionModel:
         ], dtype=float)
 
         # Target: estimated_wait_minutes (roughly waiting_count * avg_service_time / 2)
-        y = np.array([
+        self._training_targets = np.array([
             2.5, 5, 7.5, 25, 50, 112.5, 150, 300, 500, 1500,
         ], dtype=float)
 
-        self._model.fit(X, y)
+        self._model.fit(self._training_features, self._training_targets)
         self._fitted = True
 
     def predict(self, waiting_count: int, avg_service_time: float) -> float:
@@ -72,20 +72,13 @@ class QueuePredictionModel:
     @property
     def confidence(self) -> float:
         """
-        Return the R² score as a crude confidence metric.
-        Higher is better (max = 1.0).
+        Return the in-sample R² score for the synthetic training data.
+
+        This is a fit score, not a calibrated measure of prediction uncertainty.
         """
         if not self._fitted:
             return 0.0
-        return float(self._model.score(
-            self._model.feature_names_in_ if hasattr(self._model, "feature_names_in_") else None,
-            self._model.predict(
-                np.array([
-                    [1, 5], [2, 5], [3, 5], [5, 10], [10, 10],
-                    [15, 15], [20, 15], [30, 20], [50, 20], [100, 30],
-                ])
-            )
-        ))
+        return float(self._model.score(self._training_features, self._training_targets))
 
 
 # Module-level singleton for reuse across requests
